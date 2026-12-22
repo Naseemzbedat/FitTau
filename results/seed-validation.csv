@@ -1,0 +1,15 @@
+﻿check_name,failures
+manager_minimum,0
+active_trainer_minimum,0
+approved_active_minimum,0
+approved_inactive_minimum,0
+special_type_minimum,0
+slot_day_counts,0
+missing_calendar_workouts,0
+wrong_slot_kind_day_capacity_or_trainer,0
+registration_outside_window_or_late_cancel,0
+registration_category_conflict,0
+overlapping_or_disconnected_seed_memberships,0
+no_paid_cancelled_registrations,0
+no_held_workouts_without_registrations,0
+no_paid_historical_prices_distinct_from_catalog,0

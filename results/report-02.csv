@@ -1,0 +1,6 @@
+﻿age_band,distinct_members,total_registrations,special_registrations,morning,midday,evening,extra_payments
+25 and under,16,217,88,59,84,74,2652.00
+26-35,14,154,13,54,40,60,152.00
+36-45,10,120,5,60,35,25,0.00
+46-55,10,123,5,63,26,34,0.00
+56 and above,11,145,13,64,43,38,0.00
