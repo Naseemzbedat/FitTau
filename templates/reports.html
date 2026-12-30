@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}דוחות ניהוליים{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>דוחות ניהוליים</h1></div>
+<p>נתונים מצטברים עד <bdi>{{ current.strftime('%d/%m/%Y %H:%M') }}</bdi> לפי שעון ישראל. ההכנסות כוללות תשלומים שנשמרו לאחר ביטול.</p>
+<section><h2>מצב המנויים</h2><div class="scroll"><table>
+<tr><th>פעילים</th><th>מאושרים ללא מנוי פעיל</th><th>ממתינים לאישור</th></tr>
+<tr><td>{{ people.active or 0 }}</td><td>{{ people.inactive or 0 }}</td><td>{{ people.pending or 0 }}</td></tr>
+</table></div></section>
+<section><h2>הרשמות והכנסות</h2><div class="scroll"><table>
+<tr><th>כל ההרשמות</th><th>ביטולים</th><th>הרשמות פעילות</th><th>הכנסות ממנויים</th><th>תשלומים נוספים</th></tr>
+<tr><td>{{ income.bookings }}</td><td>{{ income.cancelled }}</td><td>{{ income.open_bookings }}</td>
+<td>{{ income.plans }} ₪</td><td>{{ income.extra }} ₪</td></tr>
+</table></div></section>
+{% set names = ['תפוסה לפי מועד קבוע','העדפות לפי קבוצת גיל','פעילות מאמנים','זכאות לאימונים מיוחדים לפי חודש','סיכום יומי'] %}
+{% set headings = [
+['יום (1 = ראשון)','שעה','סוג','אימונים שהסתיימו','ממוצע משתתפים'],
+['גיל','מתאמנים','הרשמות','מיוחדים','בוקר','צהריים','ערב','תוספות (₪)'],
+['מזהה','מאמן','רגילים','הרשמות לרגילים','מיוחדים','הרשמות למיוחדים','סך אימונים'],
+['מזהה','מתאמן','חודש','פעילות','חינם','בתשלום כולל ביטולים','סכום (₪)'],
+['תאריך','אימונים','הרשמות פעילות','ביטולים','תוספות (₪)']] %}
+<p>דוח הזכאות כולל גם אימונים עתידיים שכבר נרשמו אליהם. שאר הדוחות הבאים מתייחסים לאימונים שהסתיימו.</p>
+{% for rows in tables %}
+<section><h2>{{ names[loop.index0] }}</h2><div class="scroll"><table>
+<tr>{% for label in headings[loop.index0] %}<th>{{ label }}</th>{% endfor %}</tr>
+{% for row in rows %}<tr>{% for value in row.values() %}
+<td><bdi>{{ {'SPECIAL':'מיוחד','REGULAR':'רגיל',none:'—'}.get(value,value) }}</bdi></td>
+{% endfor %}</tr>{% else %}<tr><td>אין נתונים לתקופה זו.</td></tr>{% endfor %}
+</table></div></section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}ניהול מנויים{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>ניהול מנויים</h1></div>
+<section><h2>מחירי מנויים</h2>
+<div class="line">{% for p in plans %}
+<form action="/manager/price" method="post" class="line">{{ csrf() }}<input type="hidden" name="plan" value="{{ p.plan_id }}">
+<label>{{ 'חודשי' if p.plan_name=='MONTHLY' else 'שנתי' }} (₪) {{ money(p.current_price) }}</label><button>עדכון מחיר</button></form>
+{% endfor %}</div></section>
+<section><h2>חשבונות מתאמנים</h2><p>בקשות הממתינות לאישור מופיעות בראש הרשימה. לחיצה על שם תציג את פרטי המתאמן.</p>
+<div class="scroll"><table>
+<tr><th>שם ופרטים</th><th>דוא״ל</th><th>הצהרת בריאות</th><th>סיום התקופה האחרונה</th><th>מצב</th></tr>
+{% for m in members %}
+<tr><td><details><summary>{{ m.full_name }}</summary>
+  ת״ז {{ m.national_id }}<br>טלפון <bdi>{{ m.phone }}</bdi><br>לידה {{ m.birth_date.strftime('%d/%m/%Y') }}<br>
+  {{ m.street }} {{ m.house_number }}, {{ m.city }}<br>הצטרפות {{ m.registered_on.strftime('%d/%m/%Y') }}
+</details></td>
+<td><bdi>{{ m.email }}</bdi></td><td>{{ 'חתומה' if m.health_signed else 'חסרה' }}</td>
+<td>{{ m.last_end.strftime('%d/%m/%Y') if m.last_end else '—' }}</td>
+<td>{% if not m.is_approved %}
+<form method="post" action="/manager/approve">{{ csrf() }}<input type="hidden" name="member" value="{{ m.user_id }}"><button>אישור חשבון</button></form>
+{% elif m.active %}פעיל{% else %}לא פעיל{% endif %}</td></tr>
+{% endfor %}
+</table></div></section>
+{% endblock %}

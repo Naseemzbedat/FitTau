@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}הרשמה{% endblock %}
+{% block content %}
+<div class="entry-layout"><section class="medium">
+  <h1>פתיחת חשבון מתאמן</h1>
+  <p>אחרי אישור המנהל אפשר לרכוש מנוי. כדי להירשם לאימונים נדרשת גם הצהרת בריאות חתומה.</p>
+  <form method="post" class="grid">
+    {{ csrf() }}{{ person() }}
+    <label>עיר<input name="city" maxlength="100" required></label>
+    <label>רחוב<input name="street" maxlength="160" required></label>
+    <label>מספר בית<input name="house_number" maxlength="20" required></label>
+    <label>דוא״ל<input dir="ltr" name="email" type="email" maxlength="254" autocomplete="email" required></label>
+    <label class="wide">סיסמה (8–128 תווים)<input dir="ltr" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+    <label class="wide"><input type="checkbox" name="health" value="yes"> חתמתי על הצהרת בריאות (אפשר לאשר גם בהמשך)</label>
+    <button>הרשמה</button><a href="/login">חזרה לכניסה</a>
+  </form>
+</section><aside class="track-art" aria-hidden="true"><span class="lanes"></span><b dir="ltr">FIT<span>TAU</span></b></aside></div>
+{% endblock %}

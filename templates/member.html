@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}המנוי שלי{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>שלום, {{ session.name }}</h1></div>
+<section>
+  <h2>המנוי שלי</h2>
+  {% if not info.is_approved %}<p class="notice">החשבון ממתין לאישור מנהל. לאחר האישור אפשר לרכוש מנוי.</p>
+  {% elif info.active %}<p>המנוי בתוקף. הכיסוי שנרכש מסתיים ב־{{ info.last_end.strftime('%d/%m/%Y') }}.</p>
+    <a class="button" href="/member/schedule">לבחירת אימון</a> <a href="/member/bookings">להרשמות שלי</a>
+  {% else %}<p>המנוי אינו פעיל. נדרשים תשלום לתקופה הנוכחית והצהרת בריאות חתומה.</p>{% endif %}
+  {% if not info.health_signed %}
+  <form action="/member/health" method="post" class="line">{{ csrf() }}
+    <label><input type="checkbox" name="health" value="yes" required> חתמתי על הצהרת בריאות</label><button>שמירת האישור</button>
+  </form>
+  {% else %}<p>הצהרת בריאות חתומה ✓</p>{% endif %}
+</section>
+{% if info.is_approved %}
+<section>
+  <h2>רכישה או חידוש מנוי</h2>
+  <p>המנוי מתחיל היום או ביום שאחרי סיום התקופה האחרונה שנרכשה. התשלום מדומה.</p>
+  <div class="line">{% for p in plans %}
+    <form action="/member/purchase" method="post">{{ csrf() }}
+      <input type="hidden" name="plan" value="{{ p.plan_id }}"><input type="hidden" name="price" value="{{ p.current_price }}">
+      <button>אישור רכישת מנוי {{ 'חודשי' if p.plan_name=='MONTHLY' else 'שנתי' }} · {{ p.current_price }} ₪</button>
+    </form>
+  {% endfor %}</div>
+</section>
+{% endif %}
+{% if purchases %}
+<section><h2>הרכישות שלי</h2><div class="scroll"><table>
+  <tr><th>מסלול</th><th>מתאריך</th><th>עד תאריך</th><th>שולם</th></tr>
+  {% for p in purchases %}<tr><td>{{ 'חודשי' if p.plan_name=='MONTHLY' else 'שנתי' }}</td>
+    <td>{{ p.start_date.strftime('%d/%m/%Y') }}</td><td>{{ p.end_date.strftime('%d/%m/%Y') }}</td><td>{{ p.amount_paid }} ₪</td></tr>{% endfor %}
+</table></div></section>
+{% endif %}
+{% endblock %}

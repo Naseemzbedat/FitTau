@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}כניסה לסטודיו{% endblock %}
+{% block content %}
+<div class="entry-layout"><section class="signin">
+  <h1>כניסה לסטודיו</h1>
+  <p>כניסה למתאמנים ולמנהלים באמצעות חשבון FITTAU.</p>
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>דוא״ל<input dir="ltr" name="email" type="email" maxlength="254" required autocomplete="username" placeholder="name@example.com"></label>
+    <label>סיסמה<input dir="ltr" name="password" type="password" required autocomplete="current-password"></label>
+    <button>כניסה</button>
+  </form>
+  <p>פעם ראשונה כאן? <a href="/register">פתיחת חשבון מתאמן</a></p>
+</section><aside class="track-art" aria-hidden="true"><span class="lanes"></span><b dir="ltr">FIT<span>TAU</span></b></aside></div>
+{% endblock %}

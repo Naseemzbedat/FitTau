@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}ההרשמות שלי{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>ההרשמות שלי</h1></div>
+<p>אפשר לבטל עד תחילת האימון. אין הרשמה חוזרת אחרי ביטול ואין החזר על אימון בתשלום.</p>
+<section><div class="scroll"><table>
+<tr><th>תאריך ושעות</th><th>אימון</th><th>מאמן</th><th>פנויים</th><th>תשלום</th><th>מצב</th></tr>
+{% for w in workouts %}
+<tr><td>{{ w.workout_date.strftime('%d/%m/%Y') }}<br><bdi>{{ w.starts.strftime('%H:%M') }}–{{ w.ends.strftime('%H:%M') }}</bdi></td>
+<td>{% if w.type_name %}מיוחד · {{ w.type_name }} · רמה {{ w.difficulty }}{% else %}רגיל{% endif %}</td>
+<td>{{ w.full_name }}</td><td>{{ w.seats }}</td>
+<td>{% if w.amount_paid is not none %}{{ w.amount_paid }} ₪{% elif w.uses_free_entitlement %}ללא תשלום{% else %}כלול במנוי{% endif %}</td>
+<td>{% if w.registered_at > utc_now %}רשומת דוגמה עתידית{% elif w.cancelled_at %}בוטל{% elif w.starts <= now %}ההרשמה נסגרה{% else %}
+<form method="post" action="/member/cancel">{{ csrf() }}<input type="hidden" name="workout" value="{{ w.workout_id }}">
+<button class="remove">ביטול הרשמה</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">עדיין אין הרשמות. <a href="/member/schedule">ללוח האימונים</a></td></tr>{% endfor %}
+</table></div></section>
+{% endblock %}

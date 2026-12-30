@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}">
+  <title>{% block title %}{% endblock %} | FITTAU</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'entry' if request.endpoint in ('login', 'register') else 'studio' }}">
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro person() %}
+<label>שם מלא<input name="full_name" required maxlength="160" autocomplete="name"></label>
+<label>תעודת זהות<input name="national_id" required inputmode="numeric" pattern="[0-9]{9}" placeholder="9 ספרות"></label>
+<label>טלפון<input name="phone" type="tel" required maxlength="32" autocomplete="tel"></label>
+<label>תאריך לידה<input type="date" name="birth_date" required></label>
+{% endmacro %}
+{% macro money(value='') %}<input aria-label="מחיר בשקלים" name="price" type="number" min="0" max="99999999.99" step="0.01" value="{{ value }}" required>{% endmacro %}
+<a class="skip" href='#content'>דילוג לתוכן</a>
+<header><nav aria-label="ניווט ראשי">
+  <a class="logo" href="/" dir="ltr"><img src="{{ url_for('static',filename='mark.svg') }}" width="34" height="34" alt="">FITTAU</a>
+  {% if session.role == 'member' %}
+    <a href="/member">המנוי שלי</a>
+    {% if (info is defined and info.active) or request.endpoint in ['schedule','book','bookings'] %}
+      <a href="/member/schedule">לוח אימונים</a><a href="/member/bookings">ההרשמות שלי</a>
+    {% endif %}
+  {% elif session.role == 'manager' %}
+    <a href="/manager">מנויים</a><a href="/manager/team">מאמנים וסוגי אימון</a>
+    <a href="/manager/schedule">לוח ושיבוצים</a><a href="/manager/reports">דוחות</a>
+  {% endif %}
+  {% if session.uid %}<form method="post" action="/logout">{{ csrf() }}<button class="logout">יציאה</button></form>{% endif %}
+</nav></header>
+<main id="content">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="notice {{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

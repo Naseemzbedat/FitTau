@@ -1,36 +1,57 @@
-# FITTAU – בסיס הנתונים של מערכת ניהול האימונים
+# FITTAU · Group 30
 
-## הרצה ב־MySQL Workbench
+A Hebrew studio-management website for the database course. Open the extracted FitTau folder in PyCharm or a terminal. Python 3.10+, Flask, MySQL Connector/Python and a running MySQL Server 8.0.16+ are required. MySQL Workbench is convenient for the one-time import.
 
-פתחו חיבור ל־MySQL 8.0.16 או לגרסה חדשה יותר. הקבצים מיועדים לסכמה חדשה בשם `fittau`, ויוצרים בה טבלאות ללא פקודות מחיקה. אם קיימת סכמה באותו שם, השתמשו בחיבור בדיקה נפרד או שנו את שם הסכמה בכל קובצי ה־SQL בהתאמה.
+## First setup
 
-1. הפעילו את `01_schema.sql` ליצירת 11 טבלאות, 12 מפתחות זרים ו־15 אילוצי CHECK.
-2. הפעילו פעם אחת את `02_seed.sql` לטעינת הנתונים המדומים.
-3. הפעילו את `04_validate_seed.sql`. בכל שורה בפלט צפוי `failures = 0`.
-4. הפעילו את כל `03_reports.sql`. מתקבלות חמש תוצאות לפי סדר הדוחות. כל שאילתה יכולה לרוץ בנפרד אחרי הגדרת משתני החיתוך ומשך האימון שבראש קובץ הדוחות.
+1. Install the two Python dependencies in your project interpreter.
 
-להרצה חוזרת עם ערכי ברירת המחדל השתמשו בחיבור חדש, או אפסו את המשתנים `@as_of_local`, `@as_of_utc` ו־`@workout_minutes` ל־NULL לפני הרצת קובץ הדוחות. לשינוי חיתוך יש לקבוע את שני ייצוגי הזמן לאותו רגע, ב־Asia/Jerusalem וב־UTC.
+   ```powershell
+   python -m pip install -r requirements.txt
+   ```
 
-## פלט ובדיקות
+2. In MySQL Workbench, connect to the server with a database creation account. Open **File → Open SQL Script**, choose **database.sql**, enable **Stop Script Execution on Errors**, and run the whole script once. It creates **fittau_submission** alongside existing databases with the original Phase A tables, keys, calendar, payments and grading accounts. Refresh the Schemas panel. If this database already exists, use the existing installation. For an existing Phase A database, point DB_NAME at that database and use its existing logins.
 
-| דוח | קובץ תוצאות | שורות נתונים בפועל |
-| --- | --- | ---: |
-| 1. תפוסה לפי מועד קבוע | results/report-01.csv | 26 |
-| 2. העדפות לפי גיל | results/report-02.csv | 5 |
-| 3. פעילות מאמנים | results/report-03.csv | 6 |
-| 4. ניצול זכאות למיוחדים | results/report-04.csv | 67 |
-| 5. סיכום יומי | results/report-05.csv | 28 |
+3. In PowerShell, set the connection for the same server and enter your own MySQL credentials. The application account needs SELECT, INSERT and UPDATE on the schema and DELETE on trainer_certifications. The defaults are shown below. Workbench must connect to the same host, port and schema to see the website's writes.
 
-הקובץ results/seed-validation.csv שומר את תוצאות 14 בדיקות הנתונים שהרצנו. תוצאות חמש השאילתות הופקו ב־MySQL 8.0.30, ללא VIEW, והושוו לחישוב עצמאי. בנוסף נבדקו בסדר ההרשמה הזכאות, התפוסה, המכסה השבועית והסיווג החודשי לחינם או בתשלום.
+   ```powershell
+   $env:DB_HOST = '127.0.0.1'
+   $env:DB_PORT = '3306'
+   $env:DB_NAME = 'fittau_submission'
+   $env:DB_USER = Read-Host 'MySQL username'
+   $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'MySQL password' -AsSecureString)).Password
+   python app.py
+   ```
 
-נקודת החיתוך של החבילה היא 11.01.2027 00:00 מקומי, שהיא 10.01.2027 22:00 UTC. האימונים אורכים 60 דקות והדוחות הזקוקים לאימון שהתקיים כוללים מופע שהסתיים עד החיתוך. הגיל מחושב ביום האימון. בדוח 4 מוצגות גם הרשמות שכבר בוצעו למופעים עתידיים, לפי חודש האימון. אלה הנחות עבודה שנשמרות בתיעוד כדי לאפשר שינוי לפי משוב צוות הקורס.
+4. Open **http://127.0.0.1:5000/**. In PyCharm you can set the same DB variables in your local Run Configuration for app.py. Use the Israel time zone for the application computer. If you use a different OS, set the same environment variables in its shell.
 
-טווח הלוח הוא 14.12.2026 עד 25.01.2027. יש בו 160 מופעים, כולל ארבעה ביום ההגשה, וכן 50 מנויים פעילים, 10 מנויים מאושרים שאינם פעילים ו־3 משתמשים ממתינים בנקודת החיתוך. משתמשי הדוגמה והעסקאות סינתטיים בלבד.
+## Website accounts
 
-## תיעוד
+These course accounts are included in the one-time SQL import.
 
-- [תרשים ERD](docs/FITTAU_ERD.drawio.png)
-- [סכמה טבלאית](docs/schema.pdf)
-- [מודל MySQL Workbench](docs/schemaTAUfit.mwb)
-- [שאילתות, הסברים ושני דוחות מורחבים](docs/reports.pdf)
-- [התוצאות המלאות של חמשת הדוחות](docs/results.pdf)
+| Role | Email | Website password |
+|---|---|---|
+| Manager | manager01@example.invalid | Studio-Manager30 |
+| Member | member01@example.invalid | Studio-Member30 |
+| Second member | member02@example.invalid | Studio-Member31 |
+
+## Check persistence
+
+Register using a new email. In Workbench, run the following query, replacing the email. A new signup appears immediately with is_approved = 0.
+
+```sql
+SELECT u.email, u.full_name, m.is_approved, m.health_signed
+FROM fittau_submission.users AS u
+JOIN fittau_submission.members AS m USING (user_id)
+WHERE u.email = 'your-new-email@example.com';
+```
+
+Sign in as the manager and approve the account under מנויים. Sign in as the new member, sign the declaration, buy a plan and book an available workout. Stop Flask with Ctrl+C and run **python app.py** again in the same terminal. Sign in again to see the saved membership and reservation. A fresh terminal needs the connection settings again. Startup only starts Flask. The database is initialized exclusively by the manual SQL import.
+
+## Course assumptions
+
+Workouts last 60 minutes. Weeks run Sunday–Saturday. Weekly quotas and monthly free specials use the workout date. Paid membership and a signed declaration are checked at the time of a workout action. Renewal begins after the last purchased period, with inclusive end dates. Payments are recorded at the confirmed price. Cancellation restores a free entitlement but retains a paid charge. An existing registration cannot be recreated after cancellation.
+
+The original class calendar covers 14 Dec 2026 through 25 Jan 2027 around the 11 Jan submission. After that date the manager can schedule another workout using לוח ושיבוצים. The five Phase A reports use the current cutoff, with already-booked future workouts included in the monthly entitlement report. Studio times are local and event timestamps are stored in UTC.
+
+The Flask routes are in app.py, connection helpers in db.py, studio rules in studio.py and the five SQL queries in reports.py. PhaseA contains the original group PDF. The separate Group_30.pdf contains the Phase B hand-in details available locally.

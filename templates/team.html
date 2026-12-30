@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}מאמנים וסוגי אימון{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>מאמנים וסוגי אימון</h1></div>
+<section>
+<h2>צוות הסטודיו</h2>
+<details><summary>הוספת מאמן</summary>
+<form class="grid" method="post" action="/manager/trainer">{{ csrf() }}{{ person() }}
+<button name="action" value="add">הוספה לצוות</button></form></details>
+{% for t in trainers %}
+<details><summary>{{ t.full_name }}{% if t.removed_on %} · הוסר ב־{{ t.removed_on.strftime('%d/%m/%Y') }}{% endif %}</summary>
+<p>ת״ז {{ t.national_id }} · טלפון <bdi>{{ t.phone }}</bdi> · תאריך לידה {{ t.birth_date.strftime('%d/%m/%Y') }}</p>
+{% for c in certs if c.trainer_id == t.trainer_id %}
+{% for x in types if x.special_type_id == c.special_type_id %}
+<form method="post" action="/manager/trainer" class="line">{{ csrf() }}
+<input type="hidden" name="trainer" value="{{ t.trainer_id }}"><input type="hidden" name="special" value="{{ x.special_type_id }}">
+<span>{{ x.type_name }}</span><button class="remove" name="action" value="revoke">הסרת הסמכה</button></form>
+{% endfor %}
+{% else %}<p>אין הסמכות מיוחדות.</p>{% endfor %}
+{% if not t.removed_on %}
+<form method="post" action="/manager/trainer" class="line">{{ csrf() }}<input type="hidden" name="trainer" value="{{ t.trainer_id }}">
+<label>הסמכה חדשה<select required name="special"><option value="">בחירת סוג אימון</option>
+{% for x in types %}<option value="{{ x.special_type_id }}">{{ x.type_name }}</option>{% endfor %}</select></label>
+<button name="action" value="certify">הוספת הסמכה</button></form>
+<form method="post" action="/manager/trainer" class="line">{{ csrf() }}<input type="hidden" name="trainer" value="{{ t.trainer_id }}">
+<button class="remove" name="action" value="remove">הסרה מהצוות</button> השיבוצים הקיימים יישמרו.</form>
+{% endif %}</details>
+{% endfor %}
+</section>
+<section><h2>סוגי אימונים מיוחדים</h2><p>שינוי קיבולת יחול על שיבוצים חדשים בלבד. תשלומים קודמים יישמרו.</p>
+{% for x in [none] + types %}
+<details><summary>{{ x.type_name if x else 'הוספת סוג אימון' }}{% if x %} · רמה {{ x.difficulty }} · עד {{ x.max_participants }} משתתפים · {{ x.current_price }} ₪{% endif %}</summary>
+<form method="post" action="/manager/type" class="grid">{{ csrf() }}
+{% if x %}<input type="hidden" name="special" value="{{ x.special_type_id }}">{% endif %}
+<label>שם האימון<input name="name" maxlength="120" value="{{ x.type_name if x else '' }}" required></label>
+<label>רמת קושי (1–5)<input type="number" min="1" max="5" name="difficulty" value="{{ x.difficulty if x else '' }}" required></label>
+<label>משתתפים (1–20)<input type="number" min="1" max="20" name="capacity" value="{{ x.max_participants if x else '' }}" required></label>
+<label>מחיר (₪){{ money(x.current_price if x else '') }}</label><button>שמירה</button>
+</form></details>
+{% endfor %}</section>
+{% endblock %}

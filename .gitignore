@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.env*
+.venv/
+.idea/
+instance/
+*.log
+*.pem
+*.key
+Group_30.pdf

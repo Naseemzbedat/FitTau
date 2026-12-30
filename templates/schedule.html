@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}לוח אימונים{% endblock %}
+{% block content %}
+{% set manager = session.role == 'manager' %}
+{% set days = ['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'] %}
+{% macro choices(w=none) %}
+<label>מאמן<select name="trainer" required><option value="">בחירת מאמן פעיל</option>
+{% for t in trainers %}<option value="{{ t.trainer_id }}" {% if w and w.trainer_id==t.trainer_id %}selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select></label>
+{% if not w or w.kind == 'SPECIAL' %}
+<label>סוג האימון<select name="special" {% if w %}required{% endif %}>
+{% if not w %}<option value="">רגיל</option>{% endif %}
+{% for x in types %}<option value="{{ x.special_type_id }}" {% if w and w.special_type_id==x.special_type_id %}selected{% endif %}>{{ x.type_name }}</option>{% endfor %}
+</select></label>{% endif %}
+{% endmacro %}
+<div class="page-heading"><h1>לוח אימונים</h1></div>
+{% if manager %}
+<section><h2>שיבוץ אימון חדש</h2>
+<p>התאריך חייב להתאים ליום בשבוע. לאימון מיוחד יש לבחור סוג ומאמן בעל הסמכה מתאימה.</p>
+<form method="post" class="grid" action="/manager/schedule">{{ csrf() }}
+<label>תאריך<input name="day" type="date" min="{{ now.date() }}" required></label>
+<label>מועד קבוע<select name="slot" required><option value="">בחירת מועד</option>
+{% for s in slots %}<option value="{{ s.slot_id }}">{{ days[s.day_of_week] }} · {{ (s.start_time|string)[:-3] }} · {{ 'רגיל' if s.kind=='REGULAR' else 'מיוחד' }}</option>{% endfor %}</select></label>
+{{ choices() }}<button>שיבוץ בלוח</button>
+</form></section>
+{% else %}
+<p>14 הימים הקרובים · עד שלושה אימונים רגילים בשבוע, מיום ראשון עד שבת. שני אימונים מיוחדים בחודש כלולים במנוי. כל תשלום נוסף דורש אישור.</p>
+{% endif %}
+{% for w in workouts %}
+{% if manager and loop.changed(w.starts > now) %}
+  {% if loop.first and w.starts <= now %}<details><summary>אימונים שהחלו</summary>
+  {% elif not loop.first %}</details>{% endif %}
+  {% if w.starts > now %}<h2>אימונים עתידיים</h2>{% endif %}
+{% endif %}
+<article>
+  <div><strong>{{ w.workout_date.strftime('%d/%m/%Y') }}</strong> · {{ days[(w.workout_date.weekday()+1)%7+1] }}<br>
+  <bdi>{{ w.starts.strftime('%H:%M') }}–{{ w.ends.strftime('%H:%M') }}</bdi></div>
+  <div>{% if w.kind=='REGULAR' %}<strong>אימון רגיל</strong>{% else %}<strong>מיוחד · {{ w.type_name }}</strong> · רמה {{ w.difficulty }}{% endif %}
+    <br>{{ w.full_name }}</div>
+  <div>{{ w.seats }} מתוך {{ w.capacity }} פנויים</div>
+  <div>
+  {% if manager %}
+    {% if w.starts > now %}
+    <details><summary>שינוי שיבוץ</summary>
+    <form method="post" action="/manager/schedule" class="stack">{{ csrf() }}<input type="hidden" name="workout" value="{{ w.workout_id }}">
+      {{ choices(w) }}<button>שמירת שינוי</button></form></details>
+    {% else %}ההרשמה נסגרה{% endif %}
+  {% elif w.cancelled_at %}ההרשמה בוטלה
+  {% elif w.registration_id %}נרשמת לאימון
+  {% elif w.seats <= 0 %}אין מקום
+  {% else %}<form action="/member/book" method="post">{{ csrf() }}
+    <input type="hidden" name="workout" value="{{ w.workout_id }}"><button>הרשמה לאימון</button></form>
+  {% endif %}
+  </div>
+</article>
+{% if manager and loop.last and w.starts <= now %}</details>{% endif %}
+{% else %}<section>אין אימונים להצגה כרגע.</section>{% endfor %}
+{% endblock %}

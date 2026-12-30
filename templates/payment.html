@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}אישור תשלום{% endblock %}
+{% block content %}
+<section class="signin"><h1>אישור תשלום</h1>
+  <h2>{{ quote.name }}</h2><p dir="ltr">{{ quote.starts }}</p>
+  <p>שתי ההרשמות החינמיות לחודש האימון נוצלו. התשלום מדומה ולא יוחזר במקרה של ביטול.</p>
+  <form action="/member/book" method="post" class="stack">{{ csrf() }}
+    <input type="hidden" name="quote_token" value="{{ session.quote_token }}">
+    <input type="hidden" name="workout" value="{{ quote.workout }}"><input type="hidden" name="confirm" value="yes">
+    <button>אישור תשלום של {{ quote.price }} ₪ והרשמה</button>
+    <a href="/member/schedule">חזרה ללא חיוב</a>
+  </form>
+</section>
+{% endblock %}
